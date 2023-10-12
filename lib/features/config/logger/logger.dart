@@ -1,3 +1,8 @@
 import 'package:logger/logger.dart';
 
-final logger = Logger();
+final logger = Logger(
+  printer: PrettyPrinter(
+    errorMethodCount: null,
+    methodCount: null,
+  ),
+);

@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:convergence_media/features/config/navigator/app_router.dart';
+import 'package:convergence_media/navigator/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -9,14 +9,15 @@ class MainScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AutoTabsRouter.pageView(
+    return AutoTabsRouter(
       routes: const [
         NewsRoute(),
         VideoRoute(),
         CircleRoute(),
         ServiceRoute(),
       ],
-      builder: (context, child, pageController) {
+      transitionBuilder: (context, child, animation) => child,
+      builder: (context, child) {
         final tabsRouter = AutoTabsRouter.of(context);
         return SafeArea(
           child: Scaffold(
@@ -35,11 +36,11 @@ class MainScreen extends ConsumerWidget {
                 ),
                 _AppBottomNavigationBarItem(
                   icon: Icons.dynamic_feed_rounded,
-                  label: '首页',
+                  label: '发现',
                 ),
                 _AppBottomNavigationBarItem(
                   icon: Icons.manage_accounts_outlined,
-                  label: '首页',
+                  label: '服务',
                 ),
               ],
             ),

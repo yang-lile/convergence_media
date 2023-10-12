@@ -713,8 +713,8 @@ class NewsCsavsApi {
     return MyGetFanslistResponse.fromJson(response.data!);
   }
 
+  // TODO(lilua): 数据混乱
   /// /my/myFav
-  /// TODO(lilua): 数据混乱.
   FutureOr<MyMyFavResponse> postMyMyFav(
     String token,
     String page,
