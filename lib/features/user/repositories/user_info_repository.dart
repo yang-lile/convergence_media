@@ -1,5 +1,5 @@
 import 'package:convergence_media/di/di.dart';
-import 'package:convergence_media/features/api/dtos/local/user_info_model.dart';
+import 'package:convergence_media/features/user/entities/user_info_model.dart';
 import 'package:isar/isar.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

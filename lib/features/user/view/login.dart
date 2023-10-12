@@ -1,15 +1,21 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:convergence_media/features/user/controller/login_controller.dart';
 import 'package:convergence_media/gen/assets.gen.dart';
+import 'package:convergence_media/navigator/app_router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 @RoutePage()
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final themeData = Theme.of(context);
+
     return SafeArea(
       child: Scaffold(
         body: Stack(
@@ -40,28 +46,14 @@ class LoginScreen extends StatelessWidget {
               top: 81.w,
               width: 100.w,
               height: 100.w,
-              child: const PersonIconWidget(),
+              child: const _PersonIconWidget(),
             ),
             Positioned(
               left: 21.w,
               top: 215.w,
               width: 369.w,
               height: 462.h,
-              child: const LoginWidget(),
-            ),
-            Positioned(
-              left: 44.w,
-              top: 332.w,
-              width: 324.w,
-              height: 1.w,
-              child: const Divider(),
-            ),
-            Positioned(
-              left: 44.w,
-              top: 401.w,
-              width: 324.w,
-              height: 1.w,
-              child: const Divider(),
+              child: const _LoginWidget(),
             ),
           ],
         ),
@@ -70,13 +62,79 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-class LoginWidget extends StatelessWidget {
-  const LoginWidget({
-    super.key,
-  });
+class _PersonIconWidget extends StatelessWidget {
+  const _PersonIconWidget();
 
   @override
   Widget build(BuildContext context) {
+    return Container(
+      width: 100.w,
+      height: 100.w,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(50),
+        border: Border.all(color: Colors.white),
+        color: Colors.white,
+      ),
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(1.w),
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(50),
+          border: Border.all(
+            color: Theme.of(context).primaryColor,
+            width: 3.w,
+          ),
+        ),
+        child: const CircleAvatar(
+          radius: 50,
+          backgroundColor: Colors.white,
+          foregroundImage: NetworkImage(
+            'https://img.js.design/assets/img/64f85140c53eb65dd2fc7583.png#ee469d315f8605404eb98c26caca1e39',
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoginWidget extends HookConsumerWidget {
+  const _LoginWidget();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final phoneTextEditingController = useTextEditingController();
+    final codeTextEditingController = useTextEditingController();
+    final usePhoneValueListenable =
+        useValueListenable(phoneTextEditingController);
+    final useCodeValueListenable =
+        useValueListenable(codeTextEditingController);
+
+    useEffect(
+      () {
+        phoneTextEditingController.text = usePhoneValueListenable.text;
+        codeTextEditingController.text = useCodeValueListenable.text;
+        return null;
+      },
+      [phoneTextEditingController, codeTextEditingController],
+    );
+
+    ref.listen(
+      loginControllerProvider,
+      (_, state) {
+        if (!state.isLoading && state.hasError) {
+          showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog.adaptive(
+              content: Text(state.error.toString()),
+            ),
+          );
+        } else if (!state.isLoading && !state.hasError && state.hasValue) {
+          AutoRouter.of(context).navigate(const MainRoute());
+        }
+      },
+    );
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: 23.w,
@@ -91,15 +149,25 @@ class LoginWidget extends StatelessWidget {
           SizedBox(
             height: 36.w,
           ),
-          const _PhoneTextField(),
+          _PhoneTextField(
+            phoneTextEditingController: phoneTextEditingController,
+          ),
           SizedBox(
             height: 10.w,
           ),
-          const _VerificationCodeTextField(),
+          if (phoneTextEditingController.text.length == 11)
+            _VerificationCodeTextField(
+              codeTextEditingController: codeTextEditingController,
+              phoneTextEditingController: phoneTextEditingController,
+            ).animate().fadeIn(),
+
           SizedBox(
             height: 60.w,
           ),
-          const _LoginButton(),
+          _LoginButton(
+            codeTextEditingController: codeTextEditingController,
+            phoneTextEditingController: phoneTextEditingController,
+          ),
           // Row(
           //   mainAxisAlignment: MainAxisAlignment.end,
           //   children: [
@@ -152,40 +220,18 @@ class LoginWidget extends StatelessWidget {
   }
 }
 
-class _LoginButton extends StatelessWidget {
-  const _LoginButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final themeData = Theme.of(context);
-
-    return GestureDetector(
-      onTap: () {},
-      child: Container(
-        width: 281.w,
-        height: 46.w,
-        decoration: BoxDecoration(
-          color: themeData.primaryColor,
-          borderRadius: BorderRadius.circular(90),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '登录并注册',
-          style: TextStyle(fontSize: 18.sp, color: Colors.white),
-        ),
-      ),
-    );
-  }
-}
-
 class _PhoneTextField extends StatelessWidget {
-  const _PhoneTextField();
+  const _PhoneTextField({
+    required TextEditingController phoneTextEditingController,
+  }) : _phoneTextEditingController = phoneTextEditingController;
+
+  final TextEditingController _phoneTextEditingController;
 
   @override
   Widget build(BuildContext context) {
     return TextField(
+      controller: _phoneTextEditingController,
       decoration: InputDecoration(
-        border: InputBorder.none,
         prefixIconConstraints: BoxConstraints.tight(Size(64.w, 20.w)),
         prefixIcon: Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -200,16 +246,21 @@ class _PhoneTextField extends StatelessWidget {
   }
 }
 
-class _VerificationCodeTextField extends StatelessWidget {
-  const _VerificationCodeTextField();
+class _VerificationCodeTextField extends HookConsumerWidget {
+  const _VerificationCodeTextField({
+    required TextEditingController phoneTextEditingController,
+    required TextEditingController codeTextEditingController,
+  })  : _phoneTextEditingController = phoneTextEditingController,
+        _codeTextEditingController = codeTextEditingController;
+
+  final TextEditingController _codeTextEditingController;
+  final TextEditingController _phoneTextEditingController;
 
   @override
-  Widget build(BuildContext context) {
-    final themeData = Theme.of(context);
-
+  Widget build(BuildContext context, WidgetRef ref) {
     return TextField(
+      controller: _codeTextEditingController,
       decoration: InputDecoration(
-        border: InputBorder.none,
         prefixIconConstraints: BoxConstraints.tight(Size(64.w, 20.w)),
         prefixIcon: Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -220,21 +271,47 @@ class _VerificationCodeTextField extends StatelessWidget {
           style: TextStyle(fontSize: 16.sp),
         ),
         suffixIconConstraints: BoxConstraints.tight(Size(102.w, 30.w)),
-        suffixIcon: GestureDetector(
-          child: Center(
-            child: Container(
-              width: 84.w,
-              height: 24.w,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(90),
-                color: themeData.primaryColor,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '获取验证码',
-                style: TextStyle(fontSize: 11.sp, color: Colors.white),
-              ),
-            ),
+        suffixIcon: _GetVerificationCodeButton(
+          phoneTextEditingController: _phoneTextEditingController,
+        ),
+      ),
+    );
+  }
+}
+
+/// {@template _get_verification_code_button}
+/// 获取验证码按钮
+/// {@endtemplate}
+class _GetVerificationCodeButton extends HookConsumerWidget {
+  /// {@macro _get_verification_code_button}
+  const _GetVerificationCodeButton({
+    required TextEditingController phoneTextEditingController,
+  }) : _phoneTextEditingController = phoneTextEditingController;
+
+  final TextEditingController _phoneTextEditingController;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeData = Theme.of(context);
+
+    return GestureDetector(
+      onTap: () {
+        ref
+            .read(loginControllerProvider.notifier)
+            .sendSms(_phoneTextEditingController.text);
+      },
+      child: Center(
+        child: Container(
+          width: 84.w,
+          height: 24.w,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(90),
+            color: themeData.primaryColor,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '获取验证码',
+            style: TextStyle(fontSize: 11.sp, color: Colors.white),
           ),
         ),
       ),
@@ -242,38 +319,41 @@ class _VerificationCodeTextField extends StatelessWidget {
   }
 }
 
-class PersonIconWidget extends StatelessWidget {
-  const PersonIconWidget({
-    super.key,
-  });
+/// 登录按钮
+class _LoginButton extends ConsumerWidget {
+  const _LoginButton({
+    required TextEditingController phoneTextEditingController,
+    required TextEditingController codeTextEditingController,
+  })  : _codeTextEditingController = codeTextEditingController,
+        _phoneTextEditingController = phoneTextEditingController;
+
+  final TextEditingController _phoneTextEditingController;
+  final TextEditingController _codeTextEditingController;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 100.w,
-      height: 100.w,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(50),
-        border: Border.all(color: Colors.white),
-        color: Colors.white,
-      ),
-      alignment: Alignment.center,
-      padding: EdgeInsets.all(1.w),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeData = Theme.of(context);
+
+    return GestureDetector(
+      onTap: () {
+        final router = AutoRouter.of(context);
+        ref.read(loginControllerProvider.notifier).login(
+              _phoneTextEditingController.text,
+              _codeTextEditingController.text,
+            );
+        router.pop();
+      },
       child: Container(
-        alignment: Alignment.center,
+        width: 281.w,
+        height: 46.w,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(50),
-          border: Border.all(
-            color: Theme.of(context).primaryColor,
-            width: 3.w,
-          ),
+          color: themeData.primaryColor,
+          borderRadius: BorderRadius.circular(90),
         ),
-        child: const CircleAvatar(
-          radius: 50,
-          backgroundColor: Colors.white,
-          foregroundImage: NetworkImage(
-            'https://img.js.design/assets/img/64f85140c53eb65dd2fc7583.png#ee469d315f8605404eb98c26caca1e39',
-          ),
+        alignment: Alignment.center,
+        child: Text(
+          '登录并注册',
+          style: TextStyle(fontSize: 18.sp, color: Colors.white),
         ),
       ),
     );
