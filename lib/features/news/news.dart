@@ -1,0 +1,1 @@
+export 'view/news.dart';
