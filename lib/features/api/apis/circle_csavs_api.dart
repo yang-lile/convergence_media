@@ -1,37 +1,37 @@
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/get_catgory_request.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/get_catgory_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/get_goods_list_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/index_get_goodslist_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/index_get_topic_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/index_get_user_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/login_token_login_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_add_goods_comment_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_add_new_goods_request.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_add_new_goods_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_flow_group_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_follow_user_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_like_comment_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_like_goods_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_my_follow_list_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_my_goods_list_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_my_like_goods_list_response.dart';
-import 'package:convergence_media/features/api/dtos/post_csavs_dtos/user_up_img_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/get_catgory_request.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/get_catgory_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/get_goods_list_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/index_get_goodslist_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/index_get_topic_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/index_get_user_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/login_token_login_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_add_goods_comment_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_add_new_goods_request.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_add_new_goods_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_flow_group_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_follow_user_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_like_comment_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_like_goods_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_my_follow_list_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_my_goods_list_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_my_like_goods_list_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/user_up_img_response.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'post_csavs_api.g.dart';
+part 'circle_csavs_api.g.dart';
 
 @riverpod
-PostCsavsApi postCsavsApi(PostCsavsApiRef ref) {
-  return PostCsavsApi(dio: Dio());
+CircleCsavsApi circleCsavsApi(CircleCsavsApiRef ref) {
+  return CircleCsavsApi(dio: Dio());
 }
 
-/// {@template post_csavs_api}
+/// {@template circle_csavs_api}
 /// 创视校园圈子
 /// {@endtemplate}
-class PostCsavsApi {
-  /// {@macro post_csavs_api}
-  const PostCsavsApi({required Dio dio}) : _dio = dio;
+class CircleCsavsApi {
+  /// {@macro circle_csavs_api}
+  const CircleCsavsApi({required Dio dio}) : _dio = dio;
 
   /// nodoc
   final Dio _dio;

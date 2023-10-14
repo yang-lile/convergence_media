@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:convergence_media/features/config/logger/logger.dart';
 import 'package:convergence_media/features/user/controller/login_controller.dart';
 import 'package:convergence_media/gen/assets.gen.dart';
-import 'package:convergence_media/navigator/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -23,36 +23,36 @@ class LoginScreen extends ConsumerWidget {
           children: [
             Positioned(
               width: 1.sw,
-              height: 306.w,
+              height: 306.r,
               child: ColoredBox(
                 color: themeData.primaryColor,
                 child: const SizedBox.shrink(),
               ),
             ),
             Positioned(
-              left: 39.w,
-              top: 202.w,
-              width: 332.w,
-              height: 85.w,
+              left: 39.r,
+              top: 202.r,
+              width: 332.r,
+              height: 85.r,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: Colors.white30,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
               ),
             ),
             Positioned(
-              left: 157.w,
-              top: 81.w,
-              width: 100.w,
-              height: 100.w,
+              left: 157.r,
+              top: 81.r,
+              width: 100.r,
+              height: 100.r,
               child: const _PersonIconWidget(),
             ),
             Positioned(
-              left: 21.w,
-              top: 215.w,
-              width: 369.w,
-              height: 462.h,
+              left: 21.r,
+              top: 215.r,
+              width: 369.r,
+              height: 462.r,
               child: const _LoginWidget(),
             ),
           ],
@@ -68,22 +68,22 @@ class _PersonIconWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 100.w,
-      height: 100.w,
+      width: 100.r,
+      height: 100.r,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(50),
+        borderRadius: BorderRadius.circular(50.r),
         border: Border.all(color: Colors.white),
         color: Colors.white,
       ),
       alignment: Alignment.center,
-      padding: EdgeInsets.all(1.w),
+      padding: EdgeInsets.all(1.r,),
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(50),
+          borderRadius: BorderRadius.circular(50.r),
           border: Border.all(
             color: Theme.of(context).primaryColor,
-            width: 3.w,
+            width: 3.r,
           ),
         ),
         child: const CircleAvatar(
@@ -123,37 +123,36 @@ class _LoginWidget extends HookConsumerWidget {
       loginControllerProvider,
       (_, state) {
         if (!state.isLoading && state.hasError) {
+          logger.e(state.error, stackTrace: state.stackTrace);
           showDialog<void>(
             context: context,
             builder: (context) => AlertDialog.adaptive(
               content: Text(state.error.toString()),
             ),
           );
-        } else if (!state.isLoading && !state.hasError && state.hasValue) {
-          AutoRouter.of(context).navigate(const MainRoute());
         }
       },
     );
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: 23.w,
-        vertical: 23.w,
+        horizontal: 23.r,
+        vertical: 23.r,
       ),
       decoration: BoxDecoration(
         color: const Color(0xfffafafa),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(20.r),
       ),
       child: Column(
         children: [
           SizedBox(
-            height: 36.w,
+            height: 36.r,
           ),
           _PhoneTextField(
             phoneTextEditingController: phoneTextEditingController,
           ),
           SizedBox(
-            height: 10.w,
+            height: 10.r,
           ),
           if (phoneTextEditingController.text.length == 11)
             _VerificationCodeTextField(
@@ -162,7 +161,7 @@ class _LoginWidget extends HookConsumerWidget {
             ).animate().fadeIn(),
 
           SizedBox(
-            height: 60.w,
+            height: 60.r,
           ),
           _LoginButton(
             codeTextEditingController: codeTextEditingController,
@@ -232,9 +231,9 @@ class _PhoneTextField extends StatelessWidget {
     return TextField(
       controller: _phoneTextEditingController,
       decoration: InputDecoration(
-        prefixIconConstraints: BoxConstraints.tight(Size(64.w, 20.w)),
+        prefixIconConstraints: BoxConstraints.tight(Size(64.r, 20.r,),),
         prefixIcon: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8.w),
+          padding: EdgeInsets.symmetric(horizontal: 8.r,),
           child: Assets.images.login.phone.image(),
         ),
         label: Text(
@@ -261,16 +260,16 @@ class _VerificationCodeTextField extends HookConsumerWidget {
     return TextField(
       controller: _codeTextEditingController,
       decoration: InputDecoration(
-        prefixIconConstraints: BoxConstraints.tight(Size(64.w, 20.w)),
+        prefixIconConstraints: BoxConstraints.tight(Size(64.r, 20.r,),),
         prefixIcon: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8.w),
+          padding: EdgeInsets.symmetric(horizontal: 8.r,),
           child: Assets.images.login.smscode.image(),
         ),
         label: Text(
           '请输入验证码',
           style: TextStyle(fontSize: 16.sp),
         ),
-        suffixIconConstraints: BoxConstraints.tight(Size(102.w, 30.w)),
+        suffixIconConstraints: BoxConstraints.tight(Size(102.r, 30.r,),),
         suffixIcon: _GetVerificationCodeButton(
           phoneTextEditingController: _phoneTextEditingController,
         ),
@@ -294,7 +293,7 @@ class _GetVerificationCodeButton extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeData = Theme.of(context);
 
-    return GestureDetector(
+    return InkWell(
       onTap: () {
         ref
             .read(loginControllerProvider.notifier)
@@ -302,10 +301,10 @@ class _GetVerificationCodeButton extends HookConsumerWidget {
       },
       child: Center(
         child: Container(
-          width: 84.w,
-          height: 24.w,
+          width: 84.r,
+          height: 24.r,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(90),
+            borderRadius: BorderRadius.circular(90.r),
             color: themeData.primaryColor,
           ),
           alignment: Alignment.center,
@@ -334,21 +333,21 @@ class _LoginButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeData = Theme.of(context);
 
-    return GestureDetector(
-      onTap: () {
+    return InkWell(
+      onTap: () async {
         final router = AutoRouter.of(context);
-        ref.read(loginControllerProvider.notifier).login(
+        await ref.read(loginControllerProvider.notifier).login(
               _phoneTextEditingController.text,
               _codeTextEditingController.text,
             );
-        router.pop();
+        await router.pop();
       },
       child: Container(
-        width: 281.w,
-        height: 46.w,
+        width: 281.r,
+        height: 46.r,
         decoration: BoxDecoration(
           color: themeData.primaryColor,
-          borderRadius: BorderRadius.circular(90),
+          borderRadius: BorderRadius.circular(90.r),
         ),
         alignment: Alignment.center,
         child: Text(

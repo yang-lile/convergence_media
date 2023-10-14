@@ -6,3 +6,4 @@ analyzer:
   exclude:
     - lib/features/api/dtos/**.dart
     - lib/src/data/dtos/**/**.g.dart
+    - lib/features/user/entities/**.g.dart

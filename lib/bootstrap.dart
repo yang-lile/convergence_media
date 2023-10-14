@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:convergence_media/di/di.dart';
+import 'package:convergence_media/features/config/constants/database_schemas.dart';
 import 'package:convergence_media/features/config/logger/logger.dart';
-import 'package:convergence_media/features/user/entities/user_info_model.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:isar/isar.dart';
@@ -32,13 +32,10 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   // Add cross-flavor configuration here
   WidgetsFlutterBinding.ensureInitialized();
 
+
   final sharedPreferences = await SharedPreferences.getInstance();
   final appDocument = await getApplicationDocumentsDirectory();
-
-  final isar = await Isar.open(
-    [UserInfoModelSchema],
-    directory: appDocument.path,
-  );
+  final isar = await Isar.open(schemas, directory: appDocument.path);
 
   runApp(
     ProviderScope(

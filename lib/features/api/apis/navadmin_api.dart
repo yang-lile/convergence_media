@@ -3,7 +3,6 @@ import 'package:convergence_media/features/api/dtos/navadmin_dtos/admin_admin_lo
 import 'package:convergence_media/features/api/dtos/navadmin_dtos/sms_send_response.dart';
 import 'package:convergence_media/features/api/dtos/navadmin_dtos/user_get_token_response.dart';
 import 'package:convergence_media/features/api/dtos/navadmin_dtos/user_mobilelogin_response.dart';
-import 'package:convergence_media/interceptors/navadmin_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,9 +18,7 @@ NavadminApi navadminApi(NavadminApiRef ref) {
 /// {@endtemplate}
 class NavadminApi {
   /// {@macro navadmin_api}
-  NavadminApi({required Dio dio}) : _dio = dio {
-    _dio.interceptors.add(NavadminInterceptor());
-  }
+  NavadminApi({required Dio dio}) : _dio = dio;
 
   /// nodoc
   final Dio _dio;

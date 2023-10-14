@@ -1,26 +1,27 @@
+import 'package:convergence_media/utils/fast_hash.dart';
 import 'package:isar/isar.dart';
 
-part 'user_info_model.g.dart';
+part 'news_user_model.g.dart';
 
-/// {@template user_info}
-/// 用户信息
-/// {@endtemplate}
-@Collection()
-class UserInfoModel {
+@collection
+class NewsUserModel {
   /// 标识数据库的唯一 id
-  Id id = Isar.autoIncrement;
+  /// 通过快速散列算法，从手机号字符串生成 Id 类型的 id 值
+  Id get isarId => fastHash(mobile);
 
   /// 用户名
   String? username;
 
-  /// 用户昵称
+  /// 用户昵称 来自圈子
   String? nickname;
 
   /// 手机号
-  String? mobile;
+  @Index(unique: true, replace: true)
+  late String mobile;
 
   /// 头像base64
   String? avatar;
+
   /// 积分？
   // TODO(lilua): 这是个什么东西
   int? score;
@@ -37,6 +38,6 @@ class UserInfoModel {
   /// 过期时间
   int? expiretime;
 
-  /// TODO(lilua): 这是个什么东西x2
+  // TODO(lilua): 这是个什么东西x2
   int? expiresIn;
 }

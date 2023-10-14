@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:convergence_media/features/api/apis/navadmin_api.dart';
-import 'package:convergence_media/features/user/entities/user_info_model.dart';
+import 'package:convergence_media/features/app/repository/app_config_repository.dart';
+import 'package:convergence_media/features/config/errors/login_errors.dart';
+import 'package:convergence_media/features/user/entities/nav_user_model.dart';
+import 'package:convergence_media/features/user/repositories/nav_user_repository.dart';
 import 'package:convergence_media/features/user/repositories/token_repository.dart';
-import 'package:convergence_media/features/user/repositories/user_info_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -12,9 +14,10 @@ part 'main_auth_service.g.dart';
 @riverpod
 MainAuthService mainAuthService(MainAuthServiceRef ref) {
   return MainAuthService(
-    userInfoRepository: ref.watch(userInfoRepositoryProvider),
+    navUserRepository: ref.watch(navUserRepositoryProvider),
     navadminApi: ref.watch(navadminApiProvider),
     tokenRepository: ref.watch(tokenRepositoryProvider),
+    appConfigRepository: ref.watch(appConfigRepositoryProvider),
   );
 }
 
@@ -24,16 +27,19 @@ MainAuthService mainAuthService(MainAuthServiceRef ref) {
 class MainAuthService {
   /// {@macro main_auth_repository}
   MainAuthService({
-    required UserInfoRepository userInfoRepository,
+    required AppConfigRepository appConfigRepository,
+    required NavUserRepository navUserRepository,
     required NavadminApi navadminApi,
     required TokenRepository tokenRepository,
-  })  : _userInfoRepository = userInfoRepository,
+  })  : _appConfigRepository = appConfigRepository,
+        _navUserRepository = navUserRepository,
         _navadminApi = navadminApi,
         _tokenRepository = tokenRepository;
 
   final TokenRepository _tokenRepository;
   final NavadminApi _navadminApi;
-  final UserInfoRepository _userInfoRepository;
+  final NavUserRepository _navUserRepository;
+  final AppConfigRepository _appConfigRepository;
 
   /// 获取验证码
   Future<void> getVerificationCode(String phone) async {
@@ -49,6 +55,9 @@ class MainAuthService {
     if (phone.length != 11) {
       throw Exception('手机号码长度不对');
     }
+    if (verificationCode.length != 4) {
+      throw Exception('验证码有误');
+    }
 
     // 发送登录
     final userMobileloginResponse =
@@ -59,27 +68,47 @@ class MainAuthService {
       if (kDebugMode) {
         print(userMobileloginResponse);
       }
-      throw Exception('登录失败');
+      throw AuthException.requestError(error: userMobileloginResponse.msg);
     }
 
     // 获取用户信息
     final userinfo = userMobileloginResponse.data!.userinfo;
-    // 缓存 token
-    await _tokenRepository.setMainToken(userinfo.token);
 
-    // 保存用户信息
-    final userInfoEntity = UserInfoModel()
-      ..username = userinfo.username
-      ..nickname = userinfo.nickname
-      ..mobile = userinfo.mobile
-      ..avatar = userinfo.avatar
-      ..score = userinfo.score
-      ..token = userinfo.token
-      ..userId = userinfo.userId
-      ..createtime = userinfo.createtime
-      ..expiretime = userinfo.expiretime
-      ..expiresIn = userinfo.expiresIn;
-    await _userInfoRepository.saveUserInfo(userInfoEntity);
-    return;
+    // 配置当前用户的手机号
+    await _appConfigRepository.putPhoneNumber(phone);
+    // 拿到全局唯一 id，一定存在，标记为!
+    final currentHashId = _appConfigRepository.getCurrentHashId()!;
+
+    // 对于新登录的，需要使用手机号初始化 token 仓库
+    await _tokenRepository.initTokenModel(phone);
+    // 存储 token
+    await _tokenRepository.putMainToken(
+      currentHashId,
+      userinfo.token,
+    );
+
+    // 缓存 nav 中获取到的用户信息
+    final navUserModel = NavUserModel(
+      mobile: userinfo.mobile,
+      username: userinfo.username,
+      nickname: userinfo.nickname,
+      avatar: userinfo.avatar,
+      score: userinfo.score,
+      token: userinfo.token,
+      userId: userinfo.userId,
+      createtime: userinfo.createtime,
+      expiretime: userinfo.expiretime,
+      expiresIn: userinfo.expiresIn,
+    );
+    await _navUserRepository.saveNavUser(navUserModel);
+  }
+
+  Future<bool> isLogin() async {
+    final currentHashId = _appConfigRepository.getCurrentHashId();
+    if (currentHashId == null) {
+      return false;
+    }
+    final mainToken = await _tokenRepository.getMainToken(currentHashId);
+    return mainToken != null;
   }
 }

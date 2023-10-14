@@ -174,3 +174,28 @@ Alternatively, run `flutter run` and code generation will take place automatical
 [very_good_analysis_badge]: https://img.shields.io/badge/style-very_good_analysis-B22C89.svg
 [very_good_analysis_link]: https://pub.dev/packages/very_good_analysis
 [very_good_cli_link]: https://github.com/VeryGoodOpenSource/very_good_cli
+
+## 开发手册
+
+### 代码规范
+
+要求 0 error, 0 warning, 0 tip。这是基本的要求，数据类、特别是生成的代码由于没法避免代码格式问题，可以选择在 analysis_options.yaml 文件中进行排除。
+
+## 技术选型
+
+在 AppConfigModel 中记录了软件运行时的基础配置信息，这些信息可以使用 shared_preferences 来存储，
+但是使用 isar 数据库存储可以直接在调试过程中进行查看，更加直观可用。
+
+### 软件架构
+
+软件采用 riverpod 架构，可以在 [architecture-riverpod] 中查看学习。
+
+### 软件数据流概述
+
+软件有一个唯一数据源 AppConfigModel 可以使用 0 索引去直接访问，一般建议通过在领域层注入 appConfigRepositoryProvider 的依赖（因为获取 AppConfigModel 的存储库层本身已经是一个 Repository 不适合与同一层级的存储库相互依赖），所以在领域层中需要这样去处理数据。
+
+当然也可以直接通过在 Repository 中注入 appIsarProvider，这样可以减少复杂的领域层代码，而无感的在存储层获取到应用配置数据。代价是由于直接依赖，很容易控制不好是否需要处理业务逻辑。而且需要编写重复的数据获取代码。
+
+[architecture-riverpod]: https://codewithandrea.com/articles/flutter-app-architecture-riverpod-introduction/
+
+

@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:convergence_media/navigator/app_router.dart';
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class ConvergenceAppTab extends StatelessWidget {
   const ConvergenceAppTab({required this.child, super.key});
@@ -17,7 +18,7 @@ class ConvergenceAppTab extends StatelessWidget {
   }
 }
 
-class ConvergenceAppTabBar extends StatelessWidget {
+class ConvergenceAppTabBar extends ConsumerWidget {
   const ConvergenceAppTabBar({
     required TabsRouter tabsRouter,
     required TabController tabController,
@@ -32,7 +33,17 @@ class ConvergenceAppTabBar extends StatelessWidget {
   final List<Widget> _tabs;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = AutoRouter.of(context);
+    // ref.listen(
+    //   mainAuthServiceProvider,
+    //   (previous, next) {},
+    //   onError: (error, stackTrace) {
+    //     if (error is NotLoginException) {
+    //       router.navigate(const LoginRoute());
+    //     }
+    //   },
+    // );
     return Container(
       decoration: const BoxDecoration(color: Colors.white),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -67,10 +78,7 @@ class ConvergenceAppTabBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            onPressed: () {
-              // TODO(lilua): 跳转个人中心
-              context.navigateTo(const LoginRoute());
-            },
+            onPressed: () => router.navigate(const MeRoute()),
             icon: const Icon(Icons.person_outline),
           ),
         ],

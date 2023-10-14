@@ -1,14 +1,13 @@
 import 'package:convergence_media/di/di.dart';
-import 'package:convergence_media/features/config/constants/database_fields.dart';
+import 'package:convergence_media/features/user/entities/token_model.dart';
+import 'package:isar/isar.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 part 'token_repository.g.dart';
 
 @riverpod
-TokenRepository tokenRepository(TokenRepositoryRef ref) {
-  return TokenRepository(sp: ref.watch(sharedPreferenceProvider));
-}
+TokenRepository tokenRepository(TokenRepositoryRef ref) =>
+    TokenRepository(isar: ref.watch(appIsarProvider));
 
 /// {@template token_repository}
 /// 管理所有的token值
@@ -16,29 +15,67 @@ TokenRepository tokenRepository(TokenRepositoryRef ref) {
 class TokenRepository {
   /// {@macro token_repository}
   TokenRepository({
-    required SharedPreferences sp,
-  }) : _sp = sp;
+    required Isar isar,
+  }) : _isar = isar;
 
-  final SharedPreferences _sp;
+  final Isar _isar;
 
   /// 获取统一认证登录的 token，空为不存在
-  String? getMainToken() => _sp.getString(DatabaseFields.mainToken);
-
-  /// 设置统一认证登录的 token
-  Future<bool> setMainToken(String token) =>
-      _sp.setString(DatabaseFields.mainToken, token);
+  Future<String?> getMainToken(Id id) async {
+    final tokenModel = await _isar.tokenModels.get(id);
+    return tokenModel?.mainToken;
+  }
 
   /// 获取圈子的 token，空为不存在
-  String? getPostToken() => _sp.getString(DatabaseFields.postToken);
-
-  /// 设置圈子的 token
-  Future<bool> setPostToken(String token) =>
-      _sp.setString(DatabaseFields.postToken, token);
+  Future<String?> getCircleToken(Id id) async {
+    final tokenModel = await _isar.tokenModels.get(id);
+    return tokenModel?.circleToken;
+  }
 
   /// 获取新闻的 token，空为不存在
-  String? getNewsToken() => _sp.getString(DatabaseFields.newsToken);
+  Future<String?> getNewsToken(Id id) async {
+    final tokenModel = await _isar.tokenModels.get(id);
+    return tokenModel?.newsToken;
+  }
 
-  /// 设置新闻的 token
-  Future<bool> setNewsToken(String token) =>
-      _sp.setString(DatabaseFields.newsToken, token);
+  /// 设置主 token
+  Future<Id> putMainToken(Id id, String token) async {
+    final tokenModel = await _isar.tokenModels.get(id);
+
+    return _isar.writeTxn(
+      () => _isar.tokenModels.put(
+        tokenModel!.copyWith(mainToken: token),
+      ),
+    );
+  }
+
+  /// 设置圈子 token
+  Future<Id> putCircleToken(Id id, String token) async {
+    final tokenModel = await _isar.tokenModels.get(id);
+
+    return _isar.writeTxn(
+      () => _isar.tokenModels.put(
+        tokenModel!.copyWith(circleToken: token),
+      ),
+    );
+  }
+
+  /// 设置新闻 token
+  Future<Id> putNewsToken(Id id, String token) async {
+    final tokenModel = await _isar.tokenModels.get(id);
+
+    return _isar.writeTxn(
+      () => _isar.tokenModels.put(
+        tokenModel!.copyWith(newsToken: token),
+      ),
+    );
+  }
+
+  Future<Id> initTokenModel(String phoneNumber) {
+    return _isar.writeTxn(
+      () => _isar.tokenModels.put(
+        TokenModel(phoneNumber: phoneNumber),
+      ),
+    );
+  }
 }
