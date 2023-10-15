@@ -9,9 +9,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'navadmin_api.g.dart';
 
 @riverpod
-NavadminApi navadminApi(NavadminApiRef ref) {
-  return NavadminApi(dio: ref.watch(navadminDioProvider));
-}
+NavadminApi navadminApi(NavadminApiRef ref) =>
+    NavadminApi(dio: ref.watch(navadminDioProvider));
 
 /// {@template navadmin_api}
 /// 综合运营平台导航系统后台

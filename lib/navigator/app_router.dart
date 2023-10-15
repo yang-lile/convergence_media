@@ -3,6 +3,7 @@ import 'package:convergence_media/features/app/app.dart';
 import 'package:convergence_media/features/circle/circle.dart';
 import 'package:convergence_media/features/circle/features/follow/view/follow.dart';
 import 'package:convergence_media/features/circle/features/local/view/local.dart';
+import 'package:convergence_media/features/circle/features/video/view/video.dart';
 import 'package:convergence_media/features/news/features/convergence/view/convergence.dart';
 import 'package:convergence_media/features/news/features/information/view/information.dart';
 import 'package:convergence_media/features/news/features/recommand/view/recommand.dart';
@@ -19,7 +20,6 @@ import 'package:convergence_media/features/video/features/channel/view/channel.d
 import 'package:convergence_media/features/video/features/live_streaming/view/live_streaming.dart';
 import 'package:convergence_media/features/video/video.dart';
 import 'package:convergence_media/navigator/auth_guard.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_router.gr.dart';
@@ -49,25 +49,17 @@ class AppRouter extends _$AppRouter {
         page: MainRoute.page,
         initial: true,
         children: [
-          // RedirectRoute(path: '', redirectTo: NewsRoute.name),
           AutoRoute(
             page: NewsRoute.page,
             path: 'news',
             children: [
-              // RedirectRoute(path: '', redirectTo: NewsRecommandRoute.name),
               AutoRoute(
                 page: NewsRecommandRoute.page,
                 path: 'recommand',
                 initial: true,
               ),
-              AutoRoute(
-                page: ConvergenceRoute.page,
-                path: 'convergence',
-              ),
-              AutoRoute(
-                page: InformationRoute.page,
-                path: 'information',
-              ),
+              AutoRoute(page: ConvergenceRoute.page, path: 'convergence'),
+              AutoRoute(page: InformationRoute.page, path: 'information'),
             ],
           ),
           AutoRoute(
@@ -75,18 +67,9 @@ class AppRouter extends _$AppRouter {
             path: 'video',
             children: [
               RedirectRoute(path: '', redirectTo: VideoRecommandRoute.name),
-              AutoRoute(
-                page: VideoRecommandRoute.page,
-                path: 'recommand',
-              ),
-              AutoRoute(
-                page: LiveStreamingRoute.page,
-                path: 'live_streaming',
-              ),
-              AutoRoute(
-                page: ChannelRoute.page,
-                path: 'channel',
-              ),
+              AutoRoute(page: VideoRecommandRoute.page, path: 'recommand'),
+              AutoRoute(page: LiveStreamingRoute.page, path: 'live_streaming'),
+              AutoRoute(page: ChannelRoute.page, path: 'channel'),
             ],
           ),
           AutoRoute(
@@ -94,18 +77,9 @@ class AppRouter extends _$AppRouter {
             path: 'circle',
             children: [
               RedirectRoute(path: '', redirectTo: FollowRoute.name),
-              AutoRoute(
-                page: FollowRoute.page,
-                path: 'follow',
-              ),
-              AutoRoute(
-                page: VideoRoute.page,
-                path: 'video',
-              ),
-              AutoRoute(
-                page: LocalRoute.page,
-                path: 'local',
-              ),
+              AutoRoute(page: FollowRoute.page, path: 'follow'),
+              AutoRoute(page: CircleVideoRoute.page, path: 'circle_video'),
+              AutoRoute(page: LocalRoute.page, path: 'local'),
             ],
           ),
           AutoRoute(
@@ -113,18 +87,9 @@ class AppRouter extends _$AppRouter {
             path: 'service',
             children: [
               RedirectRoute(path: '', redirectTo: ServiceRecommandRoute.name),
-              AutoRoute(
-                page: ServiceRecommandRoute.page,
-                path: 'recommand',
-              ),
-              AutoRoute(
-                page: GovernmentRoute.page,
-                path: 'government',
-              ),
-              AutoRoute(
-                page: HelperRoute.page,
-                path: 'helper',
-              ),
+              AutoRoute(page: ServiceRecommandRoute.page, path: 'recommand'),
+              AutoRoute(page: GovernmentRoute.page, path: 'government'),
+              AutoRoute(page: HelperRoute.page, path: 'helper'),
             ],
           ),
         ],

@@ -12,7 +12,7 @@ class CircleScreen extends StatelessWidget {
     return AutoTabsRouter.tabBar(
       routes: const [
         FollowRoute(),
-        VideoRoute(),
+        CircleVideoRoute(),
         LocalRoute(),
       ],
       builder: (context, child, tabController) {

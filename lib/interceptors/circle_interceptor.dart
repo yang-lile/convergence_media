@@ -5,19 +5,7 @@ import 'package:convergence_media/features/app/repository/app_config_repository.
 import 'package:convergence_media/features/config/errors/login_errors.dart';
 import 'package:convergence_media/features/config/logger/logger.dart';
 import 'package:convergence_media/features/user/repositories/token_repository.dart';
-import 'package:convergence_media/navigator/app_router.dart';
 import 'package:dio/dio.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-part 'circle_interceptor.g.dart';
-
-@riverpod
-CircleInterceptor circleInterceptpr(CircleInterceptprRef ref) =>
-    CircleInterceptor(
-      circleCsavsApi: ref.watch(circleCsavsApiProvider),
-      tokenRepository: ref.watch(tokenRepositoryProvider),
-      appConfigRepository: ref.watch(appConfigRepositoryProvider),
-    );
 
 /// {@template post_interceptor}
 /// 圈子的网络请求拦截器
@@ -25,16 +13,29 @@ CircleInterceptor circleInterceptpr(CircleInterceptprRef ref) =>
 class CircleInterceptor extends Interceptor {
   /// {@macro post_interceptor}
   CircleInterceptor({
+    required Dio circleDio,
     required AppConfigRepository appConfigRepository,
     required TokenRepository tokenRepository,
-    required CircleCsavsApi circleCsavsApi,
-  })  : _appConfigRepository = appConfigRepository,
-        _tokenRepository = tokenRepository,
-        _circleCsavsApi = circleCsavsApi;
+  })  : _circleDio = circleDio,
+        _appConfigRepository = appConfigRepository,
+        _tokenRepository = tokenRepository;
 
-  final CircleCsavsApi _circleCsavsApi;
   final TokenRepository _tokenRepository;
   final AppConfigRepository _appConfigRepository;
+  final Dio _circleDio;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    if (options.headers['token'] == null) {
+      final currentHashId = _appConfigRepository.getCurrentHashId();
+      options.headers['token'] =
+          await _tokenRepository.getCircleToken(currentHashId!);
+    }
+    super.onRequest(options, handler);
+  }
 
   @override
   Future<void> onError(
@@ -52,9 +53,11 @@ class CircleInterceptor extends Interceptor {
         throw AuthException.withoutToken();
       }
 
+      final circleCsavsApi = CircleCsavsApi(dio: _circleDio);
       try {
         final loginResponse =
-            await _circleCsavsApi.postLoginTokenLogin(mainToken);
+            await circleCsavsApi.postLoginTokenLogin(mainToken);
+
         await _tokenRepository.putCircleToken(
           currentHashId,
           loginResponse.data.loginToken,

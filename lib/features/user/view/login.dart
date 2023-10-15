@@ -76,7 +76,9 @@ class _PersonIconWidget extends StatelessWidget {
         color: Colors.white,
       ),
       alignment: Alignment.center,
-      padding: EdgeInsets.all(1.r,),
+      padding: EdgeInsets.all(
+        1.r,
+      ),
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -231,9 +233,16 @@ class _PhoneTextField extends StatelessWidget {
     return TextField(
       controller: _phoneTextEditingController,
       decoration: InputDecoration(
-        prefixIconConstraints: BoxConstraints.tight(Size(64.r, 20.r,),),
+        prefixIconConstraints: BoxConstraints.tight(
+          Size(
+            64.r,
+            20.r,
+          ),
+        ),
         prefixIcon: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8.r,),
+          padding: EdgeInsets.symmetric(
+            horizontal: 8.r,
+          ),
           child: Assets.images.login.phone.image(),
         ),
         label: Text(
@@ -260,16 +269,28 @@ class _VerificationCodeTextField extends HookConsumerWidget {
     return TextField(
       controller: _codeTextEditingController,
       decoration: InputDecoration(
-        prefixIconConstraints: BoxConstraints.tight(Size(64.r, 20.r,),),
+        prefixIconConstraints: BoxConstraints.tight(
+          Size(
+            64.r,
+            20.r,
+          ),
+        ),
         prefixIcon: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8.r,),
+          padding: EdgeInsets.symmetric(
+            horizontal: 8.r,
+          ),
           child: Assets.images.login.smscode.image(),
         ),
         label: Text(
           '请输入验证码',
           style: TextStyle(fontSize: 16.sp),
         ),
-        suffixIconConstraints: BoxConstraints.tight(Size(102.r, 30.r,),),
+        suffixIconConstraints: BoxConstraints.tight(
+          Size(
+            102.r,
+            30.r,
+          ),
+        ),
         suffixIcon: _GetVerificationCodeButton(
           phoneTextEditingController: _phoneTextEditingController,
         ),
@@ -294,11 +315,9 @@ class _GetVerificationCodeButton extends HookConsumerWidget {
     final themeData = Theme.of(context);
 
     return InkWell(
-      onTap: () {
-        ref
-            .read(loginControllerProvider.notifier)
-            .sendSms(_phoneTextEditingController.text);
-      },
+      onTap: () => ref
+          .read(loginControllerProvider.notifier)
+          .sendSms(_phoneTextEditingController.text),
       child: Center(
         child: Container(
           width: 84.r,

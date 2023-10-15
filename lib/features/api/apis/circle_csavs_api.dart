@@ -1,5 +1,6 @@
-import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/get_catgory_request.dart';
+import 'package:convergence_media/di/di.dart';
 import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/get_catgory_response.dart';
+import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/get_goods_list_request.dart';
 import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/get_goods_list_response.dart';
 import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/index_get_goodslist_response.dart';
 import 'package:convergence_media/features/api/dtos/circle_csavs_dtos/index_get_topic_response.dart';
@@ -22,9 +23,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'circle_csavs_api.g.dart';
 
 @riverpod
-CircleCsavsApi circleCsavsApi(CircleCsavsApiRef ref) {
-  return CircleCsavsApi(dio: Dio());
-}
+CircleCsavsApi circleCsavsApi(CircleCsavsApiRef ref) =>
+    CircleCsavsApi(dio: ref.watch(circleDioProvider));
 
 /// {@template circle_csavs_api}
 /// 创视校园圈子
@@ -68,11 +68,11 @@ class CircleCsavsApi {
   /// /get_goods_list
   /// 获取栏目内容
   FutureOr<GetGoodsListResponse> getGetGoodsList(
-    GetCatgoryRequest getCatgoryRequest,
+    GetGoodsListRequest getGoodsListRequest,
   ) async {
     final uri = Uri(
       path: '/get_goods_list',
-      queryParameters: getCatgoryRequest.toJson(),
+      queryParameters: getGoodsListRequest.toJson(),
     );
 
     final response = await _dio.getUri<Map<String, dynamic>>(uri);
