@@ -5,9 +5,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'video_catgory.g.dart';
 
 @riverpod
-Future<List<String>> videoCatgory(VideoCatgoryRef ref) async {
+FutureOr<List<String>> videoCatgory(VideoCatgoryRef ref) async {
   final circleCsavsApi = ref.watch(circleCsavsApiProvider);
-  final getCatgoryResponse = await circleCsavsApi.getGetCatgory();
-  logger.t(getCatgoryResponse);
-  return getCatgoryResponse.data.map((e) => e.title).toList();
+  try {
+    final getCatgoryResponse = await circleCsavsApi.getGetCatgory();
+
+    logger.t(getCatgoryResponse);
+    return getCatgoryResponse.data.map((e) => e.title).toList();
+  } catch (e, s) {
+    logger.e(e, stackTrace: s);
+  }
+  return [];
 }

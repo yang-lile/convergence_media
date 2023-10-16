@@ -9,20 +9,20 @@ class CircleVideoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SizedBox(
-          height: 33.r,
-          child: const CatgoryList(),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemBuilder: (context, index) {
-              return ListTile(
-                title: Text(index.toString()),
-              );
-            },
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 33.r,
+            child: const CatgoryList(),
           ),
+        ),
+        SliverList.builder(
+          itemBuilder: (context, index) {
+            return ListTile(
+              title: Text(index.toString()),
+            );
+          },
         ),
       ],
     );

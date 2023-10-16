@@ -7,13 +7,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'circle_auth_service.g.dart';
 
 @riverpod
-CircleAuthService circleAuthService(CircleAuthServiceRef ref) {
-  return CircleAuthService(
-    circleCsavsApi: ref.watch(circleCsavsApiProvider),
-    tokenRepository: ref.watch(tokenRepositoryProvider),
-    appConfigRepository: ref.watch(appConfigRepositoryProvider),
-  );
-}
+CircleAuthService circleAuthService(CircleAuthServiceRef ref) =>
+    CircleAuthService(
+      circleCsavsApi: ref.watch(circleCsavsApiProvider),
+      tokenRepository: ref.watch(tokenRepositoryProvider),
+      appConfigRepository: ref.watch(appConfigRepositoryProvider),
+    );
 
 /// {@template circle_auth_service}
 /// 圈子鉴权服务

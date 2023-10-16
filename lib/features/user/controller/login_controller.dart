@@ -1,19 +1,28 @@
+import 'dart:async';
+
 import 'package:convergence_media/features/user/service/main_auth_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'login_controller.g.dart';
 
+enum LoginState {
+  init,
+  waitingCode,
+  submiting,
+}
+
 @riverpod
 class LoginController extends _$LoginController {
   @override
-  FutureOr<void> build() {}
+  FutureOr<LoginState> build() => LoginState.init;
 
   Future<void> sendSms(String phone) async {
     final mainAuthService = ref.read(mainAuthServiceProvider);
 
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() {
-      return mainAuthService.getVerificationCode(phone);
+    state = await AsyncValue.guard(() async {
+      await mainAuthService.getVerificationCode(phone);
+      return LoginState.waitingCode;
     });
   }
 
@@ -23,6 +32,7 @@ class LoginController extends _$LoginController {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       await mainAuthService.login(phone, verificationCode);
+      return LoginState.submiting;
     });
   }
 }

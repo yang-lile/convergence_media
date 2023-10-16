@@ -6,8 +6,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'token_repository.g.dart';
 
 @riverpod
-TokenRepository tokenRepository(TokenRepositoryRef ref) =>
-    TokenRepository(isar: ref.watch(appIsarProvider));
+TokenRepository tokenRepository(TokenRepositoryRef ref) => TokenRepository(
+      isar: ref.watch(appIsarProvider),
+    );
 
 /// {@template token_repository}
 /// 管理所有的token值
@@ -77,5 +78,11 @@ class TokenRepository {
         TokenModel(phoneNumber: phoneNumber),
       ),
     );
+  }
+
+  /// 检查是否登录
+  Future<bool> isLogin(Id id) async {
+    final mainToken = await getMainToken(id);
+    return mainToken != null;
   }
 }

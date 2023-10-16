@@ -35,15 +35,7 @@ class ConvergenceAppTabBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = AutoRouter.of(context);
-    // ref.listen(
-    //   mainAuthServiceProvider,
-    //   (previous, next) {},
-    //   onError: (error, stackTrace) {
-    //     if (error is NotLoginException) {
-    //       router.navigate(const LoginRoute());
-    //     }
-    //   },
-    // );
+
     return Container(
       decoration: const BoxDecoration(color: Colors.white),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -78,7 +70,7 @@ class ConvergenceAppTabBar extends ConsumerWidget {
             ),
           ),
           IconButton(
-            onPressed: () => router.navigate(const MeRoute()),
+            onPressed: () => router.push(const MeRoute()),
             icon: const Icon(Icons.person_outline),
           ),
         ],

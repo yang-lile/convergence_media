@@ -19,7 +19,7 @@ NewsInterceptor newsInterceptor(NewsInterceptorRef ref) => NewsInterceptor(
 /// {@template news_interceptor}
 /// 圈子的网络请求拦截器
 /// {@endtemplate}
-class NewsInterceptor extends Interceptor {
+class NewsInterceptor extends QueuedInterceptor {
   /// {@macro news_interceptor}
   NewsInterceptor({
     required AppConfigRepository appConfigRepository,

@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:convergence_media/features/config/logger/logger.dart';
 import 'package:convergence_media/features/user/controller/login_controller.dart';
+import 'package:convergence_media/features/user/controller/timer_controller.dart';
 import 'package:convergence_media/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-@RoutePage()
+@RoutePage<bool>()
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
@@ -291,9 +292,21 @@ class _VerificationCodeTextField extends HookConsumerWidget {
             30.r,
           ),
         ),
-        suffixIcon: _GetVerificationCodeButton(
-          phoneTextEditingController: _phoneTextEditingController,
-        ),
+        suffixIcon: ref.watch(loginControllerProvider).map(
+              data: (data) => _GetVerificationCodeButton(
+                phoneTextEditingController: _phoneTextEditingController,
+              ),
+              error: (AsyncError<LoginState> error) {
+                return _GetVerificationCodeButton(
+                  phoneTextEditingController: _phoneTextEditingController,
+                );
+              },
+              loading: (loading) {
+                return const Center(
+                  child: CircularProgressIndicator.adaptive(),
+                );
+              },
+            ),
       ),
     );
   }
@@ -359,7 +372,7 @@ class _LoginButton extends ConsumerWidget {
               _phoneTextEditingController.text,
               _codeTextEditingController.text,
             );
-        await router.pop();
+        await router.pop<bool>(true);
       },
       child: Container(
         width: 281.r,
