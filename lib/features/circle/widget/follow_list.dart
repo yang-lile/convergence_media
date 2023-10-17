@@ -1,28 +1,49 @@
-import 'package:convergence_media/features/circle/riverpod/video_catgory.dart';
+import 'package:convergence_media/features/circle/riverpod/video_catgory_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class CatgoryList extends ConsumerWidget {
-  const CatgoryList({super.key});
+  const CatgoryList({required this.isLocal, super.key});
+
+  final bool isLocal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncValue = ref.watch(videoCatgoryProvider);
+    final selectedIndex = ref.watch(selectedVideoCatgoryProvider(isLocal));
+
     return asyncValue.map(
       data: (data) {
         if (!data.hasValue) {
           return Container();
         }
         final list = data.value;
+
         return ListView.builder(
           itemCount: list.length,
           scrollDirection: Axis.horizontal,
           itemBuilder: (context, index) {
-            return Container(
-              width: 64.r,
-              alignment: Alignment.center,
-              child: Text(list[index]),
+            return InkWell(
+              onTap: () => ref
+                  .read(selectedVideoCatgoryProvider(isLocal).notifier)
+                  .setIndexById(index),
+              child: Container(
+                width: 64.r,
+                alignment: Alignment.center,
+                child: Text(
+                  list[index].name,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    color: selectedIndex == index
+                        ? const Color(0xff545454)
+                        : const Color(0xff999999),
+                    fontWeight: selectedIndex == index
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
+              ),
             );
           },
         );
@@ -32,20 +53,5 @@ class CatgoryList extends ConsumerWidget {
       },
       loading: (data) => const LinearProgressIndicator(),
     );
-    // return switch (asyncValue) {
-    //   AsyncValue<List<String>>(:final valueOrNull?) => ListView.builder(
-    //       itemCount: valueOrNull.length,
-    //       scrollDirection: Axis.horizontal,
-    //       itemBuilder: (context, index) {
-    //         return Container(
-    //           width: 64.r,
-    //           alignment: Alignment.center,
-    //           child: Text(valueOrNull[index]),
-    //         );
-    //       },
-    //     ),
-    //   AsyncValue<List<String>>(:final error?) => Text('Error:$error'),
-    //   _ => const LinearProgressIndicator(),
-    // };
   }
 }

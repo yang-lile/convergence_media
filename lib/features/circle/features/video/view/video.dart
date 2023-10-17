@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:convergence_media/features/circle/widget/follow_list.dart';
+import 'package:convergence_media/features/circle/widget/goods_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,17 +13,19 @@ class CircleVideoScreen extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: SizedBox(
-            height: 33.r,
-            child: const CatgoryList(),
+          child: Container(
+            height: 38.r,
+            alignment: Alignment.center,
+            child: const CatgoryList(
+              isLocal: false,
+            ),
           ),
         ),
-        SliverList.builder(
-          itemBuilder: (context, index) {
-            return ListTile(
-              title: Text(index.toString()),
-            );
-          },
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: 13.r),
+          sliver: const GoodsList(
+            isLocal: false,
+          ),
         ),
       ],
     );

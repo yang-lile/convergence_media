@@ -26,7 +26,7 @@ part 'app_router.gr.dart';
 part 'app_router.g.dart';
 
 @riverpod
-AppRouter appRouter(AppRouterRef ref) =>
+Raw<AppRouter> appRouter(AppRouterRef ref) =>
     AppRouter(authGuard: ref.watch(authGuardProvider));
 
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')

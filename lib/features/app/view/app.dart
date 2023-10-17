@@ -1,5 +1,4 @@
 import 'package:convergence_media/features/config/theme/app_theme_data.dart';
-import 'package:convergence_media/interceptors/interceptor_init.dart';
 import 'package:convergence_media/l10n/l10n.dart';
 import 'package:convergence_media/navigator/app_router.dart';
 import 'package:convergence_media/navigator/app_router_observer.dart';

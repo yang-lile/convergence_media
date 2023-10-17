@@ -3,6 +3,9 @@ linter:
   rules:
     public_member_api_docs: false
 analyzer:
+  plugins:
+    - custom_lint
+
   exclude:
     - lib/features/api/dtos/**.dart
     - lib/src/data/dtos/**/**.g.dart
